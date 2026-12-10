@@ -2,7 +2,8 @@ import {
   getCartByUserId,
   addToCart as addToCartService,
   removeFromCart as removeFromCartService,
-  clearCart as clearCartService
+  clearCart as clearCartService,
+  updateCartQuantity as updateCartQuantityService
 } from '../services/cartServices.js';
 
 export const getCart = async (req, res) => {
@@ -22,11 +23,6 @@ export const getCart = async (req, res) => {
 export const addToCart = async (req, res) => {
   try {
     const { productId, quantity } = req.body;
-    if (!productId) {
-      return res.status(400).json({
-        message: 'Product ID is required'
-      });
-    }
 
     const updatedCart = await addToCartService(req.user.id, productId, quantity || 1);
     return res.status(200).json({
@@ -47,11 +43,6 @@ export const addToCart = async (req, res) => {
 export const removeFromCart = async (req, res) => {
   try {
     const productId = req.params.productId || req.body.productId;
-    if (!productId) {
-      return res.status(400).json({
-        message: 'Product ID is required'
-      });
-    }
 
     const updatedCart = await removeFromCartService(req.user.id, productId);
     return res.status(200).json({
@@ -78,3 +69,21 @@ export const clearCart = async (req, res) => {
     });
   }
 };
+
+
+export const updateCart = async (req, res) => {
+  try {
+    const { productId, quantity } = req.body;
+    const userId = req.user.id;
+    const updatedCart = await updateCartQuantityService(userId, productId, quantity)
+    return res.status(200).json({
+      message: "Product quantity Updated successfull",
+      response: updatedCart
+    })
+
+
+  } catch (error) {
+    return res.status(500).json({ message: "Inernal server Error" })
+  }
+
+}

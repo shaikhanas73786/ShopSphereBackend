@@ -15,7 +15,9 @@ export const createAccount = async (req, res) => {
   try {
     const { name, email, phone, password } = req.body;
 
-    if (!name && !email && !password) {
+    
+
+    if (!name || !email || !password) {
       return res.status(400).json({
         message: 'Name, email, and password are required'
       });
@@ -65,7 +67,7 @@ export const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    if (!email && !password) {
+    if (!email || !password) {
       return res.status(400).json({
         message: 'Email and password are required'
       });
@@ -180,7 +182,32 @@ export const updateUser = async (req, res) => {
 
 export const deleteUser = async (req, res) => {
   try {
+    const { email, password } = req.body
+    if (!email || !password) {
+      return res.status(400).json({
+        message: "Email and password required"
+      })
+    }
+
+
+    const user = await findUser({ _id: req.user.id });
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found"
+      });
+    }
+
+    const isEmailMatch = email.toLowerCase().trim() === user.email;
+    const isPasswordMatch = await checkPass(password, user.password);
+
+    if (!isEmailMatch || !isPasswordMatch) {
+      return res.status(401).json({
+        message: "Email or Password incorrect"
+      });
+    }
+
     const deleted = await deleteUserService(req.user.id);
+
     if (!deleted) {
       return res.status(404).json({
         message: 'User not found'

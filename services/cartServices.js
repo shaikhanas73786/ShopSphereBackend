@@ -1,15 +1,13 @@
 import cartModel from '../models/cartModel.js';
 import productModel from '../models/productModel.js';
+import { getProductById } from './productServices.js';
 
 export const getCartByUserId = async (userId) => {
   let cart = await cartModel.findOne({ user: userId }).populate('items.product');
-  if (!cart) {
-    cart = await cartModel.create({ user: userId, items: [] });
-  }
   return cart;
 };
 
-export const addToCart = async (userId, productId, quantity = 1) => {
+export const addToCart = async (userId, productId, quantity) => {
   const product = await productModel.findById(productId);
   if (!product) {
     throw new Error('Product not found');
@@ -42,9 +40,6 @@ export const addToCart = async (userId, productId, quantity = 1) => {
 
 export const removeFromCart = async (userId, productId) => {
   const cart = await cartModel.findOne({ user: userId });
-  if (!cart) {
-    throw new Error('Cart not found');
-  }
 
   cart.items = cart.items.filter(
     (item) => item.product.toString() !== productId.toString()
@@ -53,6 +48,8 @@ export const removeFromCart = async (userId, productId) => {
   await cart.save();
   return await cartModel.findById(cart._id).populate('items.product');
 };
+
+
 
 export const clearCart = async (userId) => {
   const cart = await cartModel.findOne({ user: userId });
@@ -64,3 +61,27 @@ export const clearCart = async (userId) => {
   await cart.save();
   return cart;
 };
+
+
+export const updateCartQuantity = async (userId, productId, quantity) => {
+
+  const cart = await cartModel.findOne({ user: userId });
+  if (!cart) {
+    throw new Error("Cart not found");
+  }
+  const cartItem = cart.items.find(
+    (item) => {
+      return item.product.toString() === productId.toString()
+    })
+  if (!cartItem) {
+    throw new Error("Product not found")
+  }
+  const parsedQty = parseInt(quantity, 10)
+
+  if (!Number.isInteger(parsedQty) || parsedQty < 1) {
+    throw new Error("Quantity must be at least 1");
+  }
+  cartItem.quantity = parsedQty;
+  await cart.save();
+  return cart;
+}

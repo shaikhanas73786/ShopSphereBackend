@@ -14,8 +14,7 @@ productRoute.get('/getall', getAllProducts);
 productRoute.get('/get/:id', getProductById);
 productRoute.post('/create', authMiddleware, adminMiddleware, createProduct);
 productRoute.put('/update/:id', authMiddleware, adminMiddleware, updateProduct);
-productRoute.put('/update', authMiddleware, adminMiddleware, updateProduct);
 productRoute.delete('/delete/:id', authMiddleware, adminMiddleware, deleteProduct);
-productRoute.delete('/delete', authMiddleware, adminMiddleware, deleteProduct);
+
 
 export default productRoute;

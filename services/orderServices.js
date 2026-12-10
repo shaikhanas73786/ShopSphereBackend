@@ -1,10 +1,13 @@
 import orderModel from '../models/orderModel.js';
 import cartModel from '../models/cartModel.js';
 
-export const createOrderFromCart = async (userId, shippingAddress, paymentMethod = 'COD') => {
+export const createOrderFromCart = async (userId, shippingAddress ,paymentMethod,selectedItems = 'COD') => {
   
   const cart = await cartModel.findOne({ user: userId }).populate('items.product');
 
+  if(!selectedItems || selectedItems.length === 0){
+    throw new Error("please select at least one item")
+  }
   if (!cart || cart.items.length === 0) {
     throw new Error('Cart is empty. Cannot create order.');
   }
@@ -12,21 +15,29 @@ export const createOrderFromCart = async (userId, shippingAddress, paymentMethod
   const orderItems = [];
   let totalAmount = 0;
 
-  for (const item of cart.items) {
-    if (!item.product) {
-      throw new Error('One or more products in your cart are no longer available.');
+  for(const selectedItem of selectedItems){
+    
+    const cartItem = cart.items.find(
+      (item)=>{
+        return item.product._id.toString()===selectedItem.productId
+      }
+    );
+    if(!cartItem){
+      throw new Error("Selected product is not in your cart")
+      
     }
 
-    const itemTotal = item.product.price * item.quantity;
+    const itemTotal = cartItem.product.price * cartItem.quantity;
     totalAmount += itemTotal;
 
     orderItems.push({
-      product: item.product._id,
-      title: item.product.title,
-      price: item.product.price,
-      quantity: item.quantity
+      product: cartItem.product._id,
+      title: cartItem.product.title,
+      price: cartItem.product.price,
+      quantity: cartItem.quantity
     });
   }
+
 
   const newOrder = new orderModel({
     user: userId,
@@ -39,9 +50,17 @@ export const createOrderFromCart = async (userId, shippingAddress, paymentMethod
 
   const savedOrder = await newOrder.save();
 
-  // Clear cart after order creation
-  cart.items = [];
-  await cart.save();
+  // remove item after order creation
+  cart.items = cart.items.filter(
+  (item) => {
+    return !selectedItems.some(
+      selectedItem =>
+        selectedItem.productId === item.product._id.toString()
+    );
+  }
+);
+
+await cart.save();
 
   return savedOrder;
 };

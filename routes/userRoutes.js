@@ -15,7 +15,7 @@ userRoute.post('/createaccount', createAccount);
 userRoute.post('/login', loginUser);
 userRoute.get('/profile', authMiddleware, userProfile);
 userRoute.put('/update', authMiddleware, updateUser);
-userRoute.delete('/delete', authMiddleware, deleteUser);
+userRoute.post('/delete', authMiddleware, deleteUser);
 
 export default userRoute;
 
