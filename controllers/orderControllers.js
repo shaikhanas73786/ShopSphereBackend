@@ -6,7 +6,7 @@ import {
 
 export const createOrder = async (req, res) => {
   try {
-    const { shippingAddress, paymentMethod } = req.body;
+    const { shippingAddress, paymentMethod,selectedItems } = req.body;
 
     if (
       !shippingAddress ||
@@ -23,7 +23,8 @@ export const createOrder = async (req, res) => {
     const order = await createOrderFromCart(
       req.user.id,  
       shippingAddress,
-      paymentMethod || 'COD'
+      paymentMethod || 'COD',
+      selectedItems
     );
 
     return res.status(201).json({
@@ -31,6 +32,7 @@ export const createOrder = async (req, res) => {
       response: order
     });
   } catch (error) {
+    console.log(error)
     return res.status(400).json({
       message: error.message || 'Internal Server Error'
     });
