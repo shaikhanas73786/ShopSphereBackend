@@ -15,7 +15,7 @@ export const createAccount = async (req, res) => {
   try {
     const { name, email, phone, password } = req.body;
 
-    
+
 
     if (!name || !email || !password) {
       return res.status(400).json({
@@ -68,7 +68,7 @@ export const loginUser = async (req, res) => {
     const { email, password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({
+      return res.status(401).json({
         message: 'Email and password are required'
       });
     }
