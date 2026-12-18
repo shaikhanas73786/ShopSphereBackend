@@ -30,9 +30,8 @@ export const addToCart = async (req, res) => {
       response: updatedCart
     });
   } catch (error) {
-    return res.status(error.message === 'Product not found' ? 404 : 500).json({
-      message: error.message || 'Internal Server Error'
-    });
+    const status = error.message === 'Product not found' ? 404 : 400;
+    return res.status(status).json({ message: error.message });
   }
 };
 
@@ -42,7 +41,7 @@ export const addToCart = async (req, res) => {
 
 export const removeFromCart = async (req, res) => {
   try {
-    const productId = req.params.productId || req.body.productId;
+    const { productId } = req.body;
 
     const updatedCart = await removeFromCartService(req.user.id, productId);
     return res.status(200).json({
@@ -50,9 +49,7 @@ export const removeFromCart = async (req, res) => {
       response: updatedCart
     });
   } catch (error) {
-    return res.status(400).json({
-      message: error.message || 'Internal Server Error'
-    });
+    return res.status(400).json({ message: error.message });
   }
 };
 
@@ -64,9 +61,7 @@ export const clearCart = async (req, res) => {
       response: updatedCart
     });
   } catch (error) {
-    return res.status(500).json({
-      message: 'Internal Server Error'
-    });
+    return res.status(500).json({ message: 'Internal Server Error' });
   }
 };
 
@@ -83,7 +78,7 @@ export const updateCart = async (req, res) => {
 
 
   } catch (error) {
-    return res.status(500).json({ message: "Inernal server Error" })
+    return res.status(400).json({ message: error.message });
   }
 
 }

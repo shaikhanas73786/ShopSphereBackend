@@ -6,7 +6,7 @@ import {
 
 export const createOrder = async (req, res) => {
   try {
-    const { shippingAddress, paymentMethod,selectedItems } = req.body;
+    const { shippingAddress, paymentMethod, selectedItems } = req.body;
 
     if (
       !shippingAddress ||
@@ -21,7 +21,7 @@ export const createOrder = async (req, res) => {
     }
 
     const order = await createOrderFromCart(
-      req.user.id,  
+      req.user.id,
       shippingAddress,
       paymentMethod || 'COD',
       selectedItems
