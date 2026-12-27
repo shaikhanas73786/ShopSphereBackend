@@ -1,8 +1,8 @@
 ﻿import mongoose from "mongoose";
 
-const connectDB = async (dbURL, dbName) => {
+const connectDB = async (dbURL) => {
   try {
-    await mongoose.connect(dbURL + "/" + dbName);
+    await mongoose.connect(dbURL);
     console.log("Connnected to Database successfully");
   } catch (error) {
     console.log(error);
@@ -10,4 +10,3 @@ const connectDB = async (dbURL, dbName) => {
 };
 
 export default connectDB;
-

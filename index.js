@@ -13,7 +13,9 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT;
 
-app.use(cors());
+app.use(cors({
+  origin: ["http://localhost:5173", "https://your-app.vercel.app"],
+}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -24,7 +26,7 @@ app.use('/order', orderRoute);
 app.use('/admin', adminRoute);
 
 
-connectDB(process.env.MONGO_URL, process.env.MONGO_DB);
+connectDB(process.env.MONGO_URL);
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
