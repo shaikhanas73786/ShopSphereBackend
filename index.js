@@ -14,7 +14,7 @@ const app = express();
 const PORT = process.env.PORT;
 
 app.use(cors({
-  origin: ["http://localhost:5173", "https://your-app.vercel.app"],
+  origin: ["http://localhost:5173", "https://shop-sphere-frontend-yq8k.vercel.app"],
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
