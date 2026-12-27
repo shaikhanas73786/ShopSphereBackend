@@ -7,12 +7,8 @@ export const createProduct = async (productData) => {
 
 
 export const getAllProducts = async () => {
-  try {
-          let response = await productModel.find();
-          return response;
-      } catch (error) {
-          console.log(error)
-      }
+  const response = await productModel.find();
+  return response;
 };
 
 export const getProductById = async (id) => {
